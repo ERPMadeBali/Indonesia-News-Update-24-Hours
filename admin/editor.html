@@ -1,1 +1,81 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor Berita | INU 24 Hours</title><link rel="stylesheet" href="../assets/css/style.css"></head><body class="admin-body"><header class="admin-header"><a class="brand" href="../index.html"><span class="brand-mark">INU</span><span><b>INDONESIA NEWS</b><small>EDITOR BERITA</small></span></a><div><a class="outline-btn" href="index.html">Dashboard</a></div></header><main class="wrap editor-wrap"><div class="admin-title"><div><span class="eyebrow">RUANG REDAKSI</span><h1 id="editorHeading">Tulis Berita Baru</h1><p>Lengkapi informasi berita sebelum disimpan atau diterbitkan.</p></div></div><form id="newsForm" class="editor-form"><label>Judul berita *</label><input id="title" required maxlength="180" placeholder="Masukkan judul berita yang jelas"><label>Ringkasan berita</label><textarea id="excerpt" rows="3" maxlength="300" placeholder="Ringkasan singkat untuk halaman utama"></textarea><div class="form-two"><div><label>Kategori *</label><select id="category" required><option>Nasional</option><option>Politik</option><option>Ekonomi</option><option>Hukum</option><option>Teknologi</option><option>Olahraga</option><option>Internasional</option><option>Gaya Hidup</option><option>Daerah</option></select></div><div><label>Penulis / Redaksi</label><input id="author" value="Redaksi"></div></div><label>Foto utama</label><input id="cover" type="file" accept="image/*"><div id="imagePreview" class="image-preview">Pratinjau foto utama akan tampil di sini</div><label>Isi berita *</label><textarea id="body" rows="16" required placeholder="Tulis isi berita. Pisahkan paragraf dengan satu baris kosong."></textarea><div class="form-two"><div><label>Status</label><select id="status"><option value="draft">Simpan sebagai Draft</option><option value="published">Terbitkan Sekarang</option></select></div><div><label>SEO description</label><input id="seo" maxlength="160" placeholder="Deskripsi singkat untuk mesin pencari"></div></div><div class="editor-actions"><a class="outline-btn" href="index.html">Batal</a><button id="saveBtn" class="primary-btn">Simpan Berita</button></div><p id="editorMessage" class="notice"></p></form></main><script type="module" src="../assets/js/editor.js"></script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Editor Berita | INU 24 Hours</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">INU</span>
+      <span><b>INDONESIA NEWS</b><small>EDITOR BERITA</small></span>
+    </a>
+    <div><a class="outline-btn" href="index.html">Dashboard</a></div>
+  </header>
+
+  <main class="wrap editor-wrap">
+    <div class="admin-title">
+      <div>
+        <span class="eyebrow">RUANG REDAKSI</span>
+        <h1 id="editorHeading">Tulis Berita Baru</h1>
+        <p>Lengkapi informasi berita sebelum disimpan atau diterbitkan.</p>
+      </div>
+    </div>
+
+    <form id="newsForm" class="editor-form">
+      <label for="title">Judul berita *</label>
+      <input id="title" required maxlength="180" placeholder="Masukkan judul berita yang jelas">
+
+      <label for="excerpt">Ringkasan berita</label>
+      <textarea id="excerpt" rows="3" maxlength="300" placeholder="Ringkasan singkat untuk halaman utama"></textarea>
+
+      <div class="form-two">
+        <div>
+          <label for="category">Kategori *</label>
+          <select id="category" required>
+            <option>Nasional</option><option>Politik</option><option>Ekonomi</option>
+            <option>Hukum</option><option>Teknologi</option><option>Olahraga</option>
+            <option>Internasional</option><option>Gaya Hidup</option><option>Daerah</option>
+          </select>
+        </div>
+        <div>
+          <label for="author">Penulis / Redaksi</label>
+          <input id="author" value="Redaksi">
+        </div>
+      </div>
+
+      <label for="coverUrl">URL Gambar Utama</label>
+      <input id="coverUrl" type="url" inputmode="url" placeholder="https://contoh.com/gambar-berita.jpg" autocomplete="url">
+      <small class="field-help">Unggah gambar terlebih dahulu ke layanan hosting gambar, lalu tempel tautan langsung gambar di sini. Gunakan URL https:// yang dapat dibuka publik.</small>
+      <div id="imagePreview" class="image-preview">Pratinjau gambar akan tampil di sini setelah URL dimasukkan.</div>
+
+      <label for="body">Isi berita *</label>
+      <textarea id="body" rows="16" required placeholder="Tulis isi berita.
+Pisahkan paragraf dengan satu baris kosong."></textarea>
+
+      <div class="form-two">
+        <div>
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="draft">Simpan sebagai Draft</option>
+            <option value="published">Terbitkan Sekarang</option>
+          </select>
+        </div>
+        <div>
+          <label for="seo">SEO description</label>
+          <input id="seo" maxlength="160" placeholder="Deskripsi singkat untuk mesin pencari">
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <a class="outline-btn" href="index.html">Batal</a>
+        <button id="saveBtn" class="primary-btn" type="submit">Simpan Berita</button>
+      </div>
+      <p id="editorMessage" class="notice" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script type="module" src="../assets/js/editor.js"></script>
+</body>
+</html>
