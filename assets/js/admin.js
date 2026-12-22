@@ -1,6 +1,84 @@
-import{auth,db,storage}from'./firebase.js';import{onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{collection,query,orderBy,getDocs,doc,deleteDoc}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';import{ref,deleteObject}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js';import{formatDate,escapeHtml}from'./common.js';
-const rows=document.getElementById('newsRows');let all=[];onAuthStateChanged(auth,async u=>{if(!u){location.href='../login.html';return}const role=await getDocs(query(collection(db,'users')));const userDoc=await (await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')).getDoc(doc(db,'users',u.uid));if(!userDoc.exists()||userDoc.data().role!=='admin'){await signOut(auth);location.href='../login.html';return}load()});
-async function load(){try{const s=await getDocs(query(collection(db,'news'),orderBy('updatedAt','desc')));all=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('totalCount').textContent=all.length;document.getElementById('publishedCount').textContent=all.filter(x=>x.status==='published').length;document.getElementById('draftCount').textContent=all.filter(x=>x.status==='draft').length;render(all)}catch(e){rows.innerHTML='<tr><td colspan="5">Gagal memuat berita. Periksa Firestore Rules.</td></tr>';console.error(e)}}
-function render(a){rows.innerHTML=a.map(n=>`<tr><td><b>${escapeHtml(n.title)}</b></td><td>${escapeHtml(n.category||'-')}</td><td><span class="status ${n.status==='published'?'published':'draft'}">${n.status==='published'?'Terbit':'Draft'}</span></td><td>${formatDate(n.updatedAt)}</td><td class="actions"><a href="editor.html?id=${n.id}">Edit</a><button data-id="${n.id}" class="delete-btn">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5">Belum ada berita.</td></tr>';rows.querySelectorAll('.delete-btn').forEach(b=>b.onclick=()=>remove(b.dataset.id))}
-async function remove(id){if(!confirm('Hapus berita ini secara permanen?'))return;try{const n=all.find(x=>x.id===id);await deleteDoc(doc(db,'news',id));if(n?.coverPath)try{await deleteObject(ref(storage,n.coverPath))}catch(e){console.warn('File gambar mungkin sudah tidak ada',e)}load()}catch(e){alert('Gagal menghapus berita. Periksa hak akses admin.');console.error(e)}}
-document.getElementById('adminSearch').addEventListener('input',e=>{const v=e.target.value.toLowerCase();render(all.filter(n=>n.title.toLowerCase().includes(v)))});document.getElementById('logoutBtn').onclick=async()=>{await signOut(auth);location.href='../login.html'};
+import { auth, db } from './firebase.js';
+import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import {
+  collection, query, orderBy, getDocs, doc, getDoc, deleteDoc
+} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { formatDate, escapeHtml } from './common.js';
+
+const rows = document.getElementById('newsRows');
+let all = [];
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    location.href = '../login.html';
+    return;
+  }
+
+  try {
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+    if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+      await signOut(auth);
+      location.href = '../login.html';
+      return;
+    }
+    load();
+  } catch (error) {
+    rows.innerHTML = '<tr><td colspan="5">Gagal memeriksa akses admin. Periksa Firestore Rules.</td></tr>';
+    console.error(error);
+  }
+});
+
+async function load() {
+  try {
+    const snapshot = await getDocs(query(collection(db, 'news'), orderBy('updatedAt', 'desc')));
+    all = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    document.getElementById('totalCount').textContent = all.length;
+    document.getElementById('publishedCount').textContent = all.filter(item => item.status === 'published').length;
+    document.getElementById('draftCount').textContent = all.filter(item => item.status === 'draft').length;
+    render(all);
+  } catch (error) {
+    rows.innerHTML = '<tr><td colspan="5">Gagal memuat berita. Periksa Firestore Rules.</td></tr>';
+    console.error(error);
+  }
+}
+
+function render(items) {
+  rows.innerHTML = items.map(item => `
+    <tr>
+      <td><b>${escapeHtml(item.title)}</b></td>
+      <td>${escapeHtml(item.category || '-')}</td>
+      <td><span class="status ${item.status === 'published' ? 'published' : 'draft'}">${item.status === 'published' ? 'Terbit' : 'Draft'}</span></td>
+      <td>${formatDate(item.updatedAt)}</td>
+      <td class="actions">
+        <a href="editor.html?id=${encodeURIComponent(item.id)}">Edit</a>
+        <button data-id="${escapeHtml(item.id)}" class="delete-btn">Hapus</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="5">Belum ada berita.</td></tr>';
+
+  rows.querySelectorAll('.delete-btn').forEach(button => {
+    button.onclick = () => remove(button.dataset.id);
+  });
+}
+
+async function remove(id) {
+  if (!confirm('Hapus berita ini secara permanen?')) return;
+  try {
+    await deleteDoc(doc(db, 'news', id));
+    // File gambar berada di hosting eksternal; penghapusan berita tidak menghapus file gambar.
+    await load();
+  } catch (error) {
+    alert('Gagal menghapus berita. Periksa hak akses admin.');
+    console.error(error);
+  }
+}
+
+document.getElementById('adminSearch').addEventListener('input', event => {
+  const value = event.target.value.toLowerCase();
+  render(all.filter(item => (item.title || '').toLowerCase().includes(value)));
+});
+
+document.getElementById('logoutBtn').onclick = async () => {
+  await signOut(auth);
+  location.href = '../login.html';
+};
